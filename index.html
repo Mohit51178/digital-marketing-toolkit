@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Calculate ad returns and Instagram engagement, create campaign and WhatsApp links, and preview search snippets in your browser.">
+<meta name="theme-color" content="#153f34">
+<title>Digital Marketing Toolkit</title>
+<style>
+:root{--paper:#f5f6ef;--ink:#172f29;--soft:#5d6c64;--line:#dce2d9;--leaf:#164638;--lime:#d7fa83;--white:#fff;--green:#236249;--quiet:#eef4eb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,a{touch-action:manipulation}
+button{border:0;background:none;padding:0;font-weight:600}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #599464;outline-offset:3px}
+svg{flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+.wrap{max-width:1152px;margin:auto;padding:0 36px}
+.row,.action,.tab,.brand,.mark,.secure{display:flex;align-items:center}
+.row{justify-content:space-between;gap:14px}
+.top{padding:31px 0 27px}
+.brand{gap:12px;font-size:clamp(20px,2vw,25px);font-weight:700;line-height:1.15;letter-spacing:-.045em}
+.mark{background:var(--leaf);border-radius:12px;width:42px;height:42px;justify-content:center;color:var(--lime)}
+.secure{font-size:13px;color:var(--soft);gap:7px}
+.action{gap:7px;justify-content:center;font-size:14px;line-height:1.45;min-height:39px;padding:9px 14px;border-radius:10px;transition:background .15s}
+.action:hover{background:#e7eee4}
+.ghost{border:1px solid #ccd5cb}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:5px;border:1px solid #dce2d8;border-radius:16px;background:#eaece4}
+.tab{gap:9px;border-radius:11px;min-height:50px;justify-content:center;color:#485950;font-size:14px;white-space:nowrap;padding:6px 8px}
+.tab:hover{background:#f5f6ef}
+.tab[aria-pressed=true]{background:#fff;color:var(--leaf);box-shadow:0 1px 4px #1833261c,0 1px 1px #1833260b}
+.tab[aria-pressed=true] svg{color:var(--green)}
+main{margin:24px 0 0}
+.sheet{display:grid;grid-template-columns:1.03fr 1fr;padding:13px;gap:8px;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 42px -32px #253f3055}
+.editor{padding:24px 30px 18px;min-width:0;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,2.5vw,35px);line-height:1.14;letter-spacing:-.045em;font-weight:650}
+.lead{font-size:15px;line-height:1.5;color:var(--soft);margin:10px 0 23px;max-width:48ch}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
+.full,.note{grid-column:1/-1}
+label{display:block;font-size:14px;line-height:1.4;font-weight:600;margin-bottom:7px}
+small,.note,.counter,.sample{font-size:13px;font-weight:400;color:var(--soft)}
+input,textarea,select{min-width:0;display:block;width:100%;font-size:16px;line-height:1.4;border:1px solid #cdd6cd;background:#fff;border-radius:10px;padding:12px 14px}
+input,select{height:48px}
+textarea{resize:vertical;min-height:104px}
+select{padding-right:26px}
+input::placeholder,textarea::placeholder{color:#78847d;opacity:1}
+input:focus,textarea:focus,select:focus{outline:none!important;border-color:#377954;box-shadow:0 0 0 3px #deeddf}
+[aria-invalid=true]{border-color:#bd4636}
+.amount{position:relative}
+.unit{position:absolute;display:grid;place-items:center;inset:1px auto 1px 1px;width:49px;border-right:1px solid var(--line);background:#f6f8f4;border-radius:10px 0 0 10px;font-size:16px;color:#4c6356;pointer-events:none}
+.amount input{padding-left:64px}
+.actions{border-top:1px solid #e7ebe5;margin-top:auto;padding-top:13px}
+.space{min-height:24px}
+.load{color:var(--green);padding:7px 9px;margin-left:-9px}
+.clear{font-weight:500;color:var(--soft);padding:8px 11px;margin-right:-10px}
+.sample{background:#f0f4eb;padding:4px 10px;border-radius:6px;color:#3c664f;font-size:12px;white-space:nowrap}
+.result{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;border-radius:17px;padding:34px 36px 30px;color:#fff;background:linear-gradient(137deg,#113e34 17%,#185040 100%);overflow:hidden;min-height:427px}
+.result .art{position:absolute;top:0;right:0;width:54%;height:auto;color:#a9dc95;opacity:.23;z-index:-1;pointer-events:none}
+.kicker{font-size:13px;letter-spacing:.075em;font-weight:600;text-transform:uppercase;color:#e0ece4;line-height:1.35;max-width:90%}
+.figure{font-size:clamp(48px,6.35vw,88px);font-weight:600;line-height:1.05;letter-spacing:-.065em;margin:24px 0 15px;color:var(--lime);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.figure.long{font-size:clamp(29px,4vw,52px)}
+.summary{color:#f3f8f1;font-size:16px;line-height:1.48;overflow-wrap:anywhere}
+.pair{border-top:1px solid #ffffff36;margin:26px 0 0;padding:19px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair div{min-width:0}
+.pair span,.muted{display:block;color:#c0d7ca;font-size:13px;line-height:1.55}
+.pair strong{font-weight:600;display:block;font-size:clamp(19px,2vw,25px);letter-spacing:-.04em;margin-top:3px;overflow-wrap:anywhere}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:24px}
+.copy{color:#193a28;background:var(--lime);min-height:45px;padding-inline:18px}
+.copy:hover{background:#e6ffaf}
+.copy:disabled{cursor:default;background:#ffffff24;color:#ffffffab}
+.alt{border:1px solid #ffffff61;color:white}
+.alt:hover{background:#ffffff21}
+.result button:focus-visible{outline-color:var(--lime)}
+.output{display:block;margin:24px 0 16px;padding:16px;border:1px solid #ffffff45;border-radius:12px;background:#092b2487;color:var(--lime);font:15px/1.65 ui-monospace,Consolas,monospace;word-break:break-all;white-space:pre-wrap;max-height:216px;overflow:auto;user-select:all}
+.bubble{background:#e4f9cc;color:#142f25;padding:14px 18px;border-radius:12px 2px 12px 12px;overflow-wrap:anywhere;white-space:pre-wrap;margin:12px 0 22px 28px;font-size:15px;max-height:210px;overflow:auto}
+.blank{padding:32px 0 24px;max-width:36ch}
+.blank svg{color:var(--lime);margin-bottom:20px}
+.blank h2{font-size:24px;line-height:1.23;letter-spacing:-.035em;margin-bottom:10px}
+#notice{background:#fff1eb;color:#963922;font-size:14px;padding:10px 14px;border-radius:8px;margin-top:14px}
+.snippet{margin:25px 0 20px;background:white;border-radius:13px;font:14px/1.45 Arial,sans-serif;padding:23px;overflow-wrap:anywhere}
+.snippet .site{font-size:13px;display:flex;gap:8px;align-items:center;color:#30383b;margin-bottom:10px}
+.site svg{color:#60766b}
+.snippet .title{color:#1a0dab;font-size:20px;line-height:1.3;margin:0 0 5px}
+.snippet .desc{color:#43474e}
+.snippet .title,.snippet .desc{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+.snippet .desc{-webkit-line-clamp:3}
+.foot{font-size:13px;color:var(--soft);margin:20px 3px 32px;align-items:flex-start}
+#method{max-width:78ch}
+.foot a{flex-shrink:0;font-weight:500}
+.foot a:hover{text-decoration:underline}
+#toast{position:fixed;z-index:3;bottom:22px;left:50%;transform:translateX(-50%);border-radius:12px;background:#14271e;color:white;padding:12px 20px;font-size:14px;box-shadow:0 4px 28px #101a1350;max-width:90vw;width:max-content}
+#manual{margin-top:14px}
+#manual textarea{font-size:14px;color:#16372b}
+#manual label{font-weight:400}
+#counter{float:right;margin-left:10px;font-size:12px}
+@media(max-width:920px){
+.wrap{padding:0 20px}.sheet{padding:10px}.editor{padding:20px 15px 13px}.result{padding:28px 23px 24px}.tab{font-size:13px;gap:6px}.tab svg{width:18px}.lead{font-size:14px}.sample{font-size:11px}
+}
+@media(max-width:740px){
+.wrap{max-width:610px;padding:0 14px}.sheet{display:block;border-radius:19px}.editor{padding:14px 9px 12px}.result{min-height:0;padding:25px 22px 22px;border-radius:14px}.top{padding:20px 2px}.brand{gap:9px;font-size:21px}.mark{width:35px;height:35px;border-radius:10px}.mark svg{width:24px}
+.secure{font-size:12px}.secure span{display:none}.secure svg{width:17px}
+.tabs{gap:1px;padding:4px;border-radius:13px}.tab{padding:8px 1px;min-width:0;flex-direction:column;gap:6px;font-size:11px;border-radius:9px;letter-spacing:-.02em}.tab svg{width:20px}.wide{display:none}
+main{margin:15px 0 0}.figure{font-size:61px;margin:20px 0 10px}.lead{margin:8px 0 18px}.fields{gap:15px 10px}.pair{margin-top:20px;padding:15px 0 6px}.buttons{padding-top:19px}.space{min-height:18px}.actions{padding-top:8px}.foot{display:block;margin-top:15px}.foot a{display:inline-block;margin-top:10px}.copy,.alt{flex:1 1 auto}.kicker{font-size:12px}.blank{padding:23px 0 6px}.blank svg{display:none}.snippet{padding:16px}
+}
+@media(min-width:741px){.short{display:none}}
+@media(max-width:385px){.brand{font-size:19px}.wrap{padding:0 9px}.tab{font-size:10px}.result{padding:22px 17px}.creator{display:none}.fields label{font-size:13px}.pair span{font-size:12px}.actions{gap:6px}.action{font-size:13px}.figure{font-size:51px}input,select{padding-left:11px}.sample{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top row">
+    <div class="brand"><span class="mark"><svg width="29" height="29" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M2 25 9 9h5L7 25zm9 0L21 3h5L16 25zm9 0 6-13h5l-6 13z"/></svg></span>Digital Marketing Toolkit</div>
+    <div class="secure" title="Calculations run in this browser"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg><span>Works offline</span></div>
+  </header>
+  <nav class="tabs" aria-label="Marketing tools" id="tabs"></nav>
+  <main>
+    <div class="sheet">
+      <section class="editor" aria-labelledby="heading">
+        <h1 id="heading"></h1>
+        <p class="lead" id="lead"></p>
+        <div class="fields" id="fields"></div>
+        <p id="notice" role="alert" hidden></p>
+        <div class="space"></div>
+        <div class="actions row">
+          <button type="button" class="action load" id="load">Load example</button>
+          <span class="sample" id="sample">Example data</span>
+          <button type="button" class="action clear" id="clear">Clear</button>
+        </div>
+      </section>
+      <section class="result" aria-labelledby="resultTitle">
+        <svg class="art" viewBox="0 0 270 254" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" id="art"></svg>
+        <h2 class="kicker" id="resultTitle"></h2>
+        <div id="live" aria-live="polite" aria-atomic="true"></div>
+        <div class="buttons" id="buttons"></div>
+        <div id="manual" hidden><label for="fallback">Select the text and copy it manually.</label><textarea id="fallback" readonly></textarea></div>
+      </section>
+    </div>
+  </main>
+  <footer class="foot row">
+    <p id="method"></p>
+    <a href="https://github.com/Mohit51178/digital-marketing-toolkit" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+  </footer>
+</div>
+<noscript>Enable JavaScript in your browser to use these tools.</noscript>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// No tracking, network requests or persistent storage. Each tool keeps its own draft in memory.
+const $ = id => document.getElementById(id);
+const paths = {
+  roas:'M3 18l7-7 4 4 7-9m-7 0h7v7',
+  engagement:'M20.8 5.7c-2.1-2.3-5.7-2.3-7.8 0l-1 1-1-1C8.8 3.4 5.3 3.4 3.2 5.7c-2 2.2-1.9 5.5.3 7.7L12 21l8.5-7.6c2.2-2.2 2.3-5.5.3-7.7Z',
+  utm:'M9 15l6-6m-5-2 2.4-2.4a5 5 0 1 1 7 7L17 14M7 10l-2.4 2.4a5 5 0 1 0 7 7L14 17',
+  whatsapp:'M21.5 11.5A9.5 9.5 0 0 1 7.6 20L2 21.5l1.7-5.3A9.5 9.5 0 1 1 21.5 11.5ZM8 10h8m-8 4h5',
+  seo:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+  copy:'M9 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2',
+  load:'M4 11a8 8 0 1 1 1.8 6M4 4v7h7',
+  clear:'M4 6h16m-10 0V3h4v3M6 6l1 14h10l1-14m-8 4v6m4-6v6',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20Z'
+};
+const icon = (id,n=20) => '<svg aria-hidden="true" width="'+n+'" height="'+n+'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[id]+'"/></svg>';
+const html = value => String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const count = text => typeof Intl.Segmenter==='function' ? Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)).length : Array.from(text).length;
+const fmt = (n,precision=2) => n.toLocaleString('en-IN',{maximumFractionDigits:precision});
+const showRate = n => n>0 && n<0.005 ? '<0.01' : n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const lines = list => list.join('\n');
+const symbols={INR:'₹',USD:'$',EUR:'€',GBP:'£',AED:'AED',AUD:'A$',CAD:'C$'};
+const defs = {
+  roas:{
+    name:'Ad returns',short:'ROAS',title:'ROAS calculator',result:'Return on ad spend',
+    lead:'Compare your ad spend with the sales it generated.',
+    method:'ROAS = revenue attributed to ads ÷ ad spend. This measures sales from ads. You still need to account for costs to calculate profit.',
+    example:{currency:'INR',spend:'10000',revenue:'42500',orders:'25'},
+    fields:[
+      ['currency','Currency','select','',Object.keys(symbols)],
+      ['orders','Orders','integer','Optional'],
+      ['spend','Ad spend','money','e.g. 10000'],
+      ['revenue','Revenue from ads','money','e.g. 42500']
+    ]
+  },
+  engagement:{
+    name:'Engagement',short:'Engage',title:'Instagram engagement',result:'Engagement rate',
+    lead:'Measure interactions on one post against its reach or your total followers.',
+    method:'Engagement rate = (likes + comments + saves + shares) ÷ reach or followers × 100. A person can interact more than once.',
+    example:{base:'Reach',people:'8400',likes:'325',comments:'23',saves:'46',shares:'26'},
+    fields:[
+      ['base','Calculate by','select','',['Reach','Followers']],['people','Reach','integer','e.g. 8400'],
+      ['likes','Likes','integer','0'],['comments','Comments','integer','0'],['saves','Saves','integer','0'],['shares','Shares','integer','0']
+    ]
+  },
+  utm:{
+    name:'Campaign URL',short:'UTM',title:'Campaign URL builder',result:'Tagged campaign link',
+    lead:'Add UTM tags to tell traffic sources and ad creatives apart in analytics.',
+    method:'Source, medium and campaign are required here. Existing UTM tags are replaced. Other query parameters and page anchors are preserved.',
+    example:{url:'https://example.com/shop',source:'instagram',medium:'paid_social',campaign:'winter_sale',content:'reel_01',term:''},
+    fields:[
+      ['url','Destination URL','url','https://example.com/shop'],
+      ['source','Source','text','instagram'],['medium','Medium','text','paid_social'],
+      ['campaign','Campaign name','text','winter_sale'],
+      ['content','Content','text','Optional'],['term','Keyword','text','Optional']
+    ]
+  },
+  whatsapp:{
+    name:'WhatsApp',short:'WhatsApp',title:'WhatsApp link builder',result:'Click-to-chat link',
+    lead:'Create a link that opens a chat with a message your customer can edit.',
+    method:'Use the full number with country code. Anyone with this link can see the number and draft text. Only share a number you have permission to publish.',
+    example:{phone:'+1 202 555 0148',message:'Hi! Could you share your latest catalogue?'},
+    fields:[
+      ['phone','WhatsApp number','tel','+91 followed by the 10-digit mobile number'],
+      ['message','Prefilled message','area','Optional message for your customer']
+    ]
+  },
+  seo:{
+    name:'SEO preview',short:'SEO',title:'SEO snippet preview',result:'Search result preview',
+    lead:'Check your title and meta description together before updating a page.',
+    method:'This is an approximate preview. Search engines can rewrite the snippet or shorten it to fit a device. Character counts are for editing guidance.',
+    example:{page:'https://example.com/collections/winter',title:'Winter Shawls & Stoles | The Winter Edit',description:'Explore soft wool shawls and embroidered stoles for winter. Browse everyday layers, evening wraps and thoughtful gifts in the new collection.'},
+    fields:[
+      ['page','Page URL','url','https://example.com/page'],
+      ['title','Page title','text','Enter a page title'],
+      ['description','Meta description','area','Summarise what visitors will find on this page.']
+    ]
+  }
+};
+const drafts={},examples={};
+let active='roas',copies=[],toastTimer;
+for(let j=0;j<22;j++){
+  const r=44+9*j;
+  $('art').insertAdjacentHTML('beforeend','<ellipse cx="268" cy="-29" rx="'+r+'" ry="'+(r*.92)+'" transform="rotate(-36 268 -29)"/>');
+}
+$('load').innerHTML=icon('load',16)+'Load example';
+$('clear').innerHTML=icon('clear',16)+'Clear';
+for(const [key,d] of Object.entries(defs)){
+  const b=document.createElement('button');
+  b.type='button'; b.className='tab'; b.id='nav-'+key; b.setAttribute('aria-label',d.name);
+  b.innerHTML=icon(key)+'<span class="wide">'+d.name+'</span><span class="short">'+d.short+'</span>';
+  b.onclick=()=>render(key);
+  $('tabs').append(b);
+  examples[key]=key!=='whatsapp';
+  drafts[key]=examples[key]?{...d.example}:{phone:'',message:''};
+}
+function render(key){
+  active=key;
+  const d=defs[key];
+  for(const name of Object.keys(defs)) $('nav-'+name).setAttribute('aria-pressed',String(key===name));
+  $('heading').textContent=d.title;
+  $('lead').textContent=d.lead;
+  $('method').textContent=d.method;
+  $('resultTitle').textContent=d.result;
+  $('fields').replaceChildren();
+  for(const [id,label,type,placeholder,options] of d.fields){
+    const container=document.createElement('div');
+    if(['money','url','area','tel'].includes(type)||['title','campaign'].includes(id)) container.className='full';
+    const lab=document.createElement('label'); lab.htmlFor=id; lab.id='label-'+id; lab.textContent=label;
+    container.append(lab);
+    const field=document.createElement(type==='select'?'select':type==='area'?'textarea':'input');
+    field.id=id;field.autocomplete='off';
+    if(type==='select'){
+      options.forEach(o=>field.add(new Option(id==='currency'?o+' ('+symbols[o]+')':o,o)));
+    }else{
+      if(type==='area') field.rows=key==='whatsapp'?5:4;
+      if(['url','tel'].includes(type))field.type=type;
+      if(['money','integer'].includes(type))field.inputMode=type==='money'?'decimal':'numeric';
+      field.maxLength=['money','integer'].includes(type)?22: type==='tel'?30:type==='area'?2500:2000;
+      field.placeholder=placeholder;
+    }
+    field.value=drafts[key][id]||'';
+    if(type==='money'){
+      const group=document.createElement('div');group.className='amount';
+      const unit=document.createElement('span');unit.className='unit';unit.setAttribute('aria-hidden','true');
+      group.append(unit,field);container.append(group);
+    }else container.append(field);
+    if(key==='seo'&&id!=='page'){
+      const el=document.createElement('span');el.className='counter';el.id='count-'+id;el.style.float='right';lab.append(el);
+    }
+    field.addEventListener(type==='select'?'change':'input',()=>{
+      drafts[key][id]=field.value; examples[key]=false; update();
+    });
+    $('fields').append(container);
+  }
+  update();
+}
+$('load').onclick=()=>{drafts[active]={...defs[active].example};examples[active]=true;render(active)};
+$('clear').onclick=()=>{
+  for(const [id,,type] of defs[active].fields) if(type!=='select')drafts[active][id]='';
+  examples[active]=false;render(active);
+  $('fields').querySelector('input,textarea').focus();
+};
+function invalid(id,message){
+  $(id).setAttribute('aria-invalid','true');
+  $(id).setAttribute('aria-describedby','notice');
+  $('notice').hidden=false;$('notice').textContent=message;
+  return blank('Check your entry',message);
+}
+function blank(title,message){
+  $('live').innerHTML='<div class="blank">'+icon(active,34)+'<h2>'+html(title)+'</h2><p class="muted">'+html(message)+'</p></div>';
+}
+function number(value,whole=false){
+  const v=value.trim();
+  if(!v)return null;
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/.test(v))return NaN;
+  const n=Number(v.replace(/,/g,''));
+  return n>999999999999||(whole&&!Number.isInteger(n))?NaN:n;
+}
+function website(raw){
+  const s=raw.trim();
+  if(!s||/\s|\\/.test(s)||!/^https?:\/\/[^/]/i.test(s))return null;
+  try{
+    const u=new URL(s);
+    return u.hostname&&!u.username&&!u.password?u:null;
+  }catch{return null}
+}
+function metric(figure,summary,pairs){
+  $('live').innerHTML='<div class="figure'+(figure.length>7?' long':'')+'">'+html(figure)+'</div><p class="summary">'+html(summary)+'</p><div class="pair">'+pairs.map(([label,v])=>'<div><span>'+html(label)+'</span><strong>'+html(v)+'</strong></div>').join('')+'</div>';
+}
+function outputLink(url){
+  const el=document.createElement('code');el.className='output';el.textContent=url;$('live').append(el);
+}
+function roas(v){
+  document.querySelectorAll('.unit').forEach(el=>el.textContent=symbols[v.currency]);
+  const money=n=>new Intl.NumberFormat(v.currency==='INR'?'en-IN':'en-US',{style:'currency',currency:v.currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+  const cost=number(v.spend),sales=number(v.revenue),orders=number(v.orders,true);
+  if(Number.isNaN(cost)||cost===0)return invalid('spend','Enter ad spend above zero, with up to two decimal places.');
+  if(Number.isNaN(sales))return invalid('revenue','Enter zero or a positive revenue amount, with up to two decimals.');
+  if(Number.isNaN(orders))return invalid('orders','Enter a whole number of orders or leave it blank.');
+  if(cost===null||sales===null)return blank('Enter spend and revenue','Your return on ad spend will appear here. Orders are optional.');
+  const ratio=sales/cost,figure=showRate(ratio)+'×';
+  const summary=ratio>0&&ratio<0.005?'Less than '+money(.01)+' in revenue per '+money(1)+' spent on ads.':money(ratio)+' in revenue for every '+money(1)+' spent on ads.';
+  const pairs=orders>0?[['Ad cost per order',money(cost/orders)],['Average order value',money(sales/orders)]]:[['Ad spend',money(cost)],['Ad revenue',money(sales)]];
+  metric(figure,summary,pairs);
+  copies.push(['Copy results',lines(['ROAS '+figure+' ('+v.currency+')','Ad spend '+money(cost),'Revenue from ads '+money(sales),...(orders>0?['Orders '+fmt(orders),...pairs.map(x=>x.join(' '))]:[])])]);
+}
+function engagement(v){
+  $('label-people').textContent=v.base;
+  const people=number(v.people,true);
+  if(people===0||Number.isNaN(people))return invalid('people','Enter a positive whole number for '+v.base.toLowerCase()+'.');
+  let total=0,entered=false;
+  for(const id of ['likes','comments','saves','shares']){
+    const n=number(v[id],true);
+    if(Number.isNaN(n))return invalid(id,'Use a whole number of '+id+', zero or higher.');
+    if(n!==null){entered=true;total+=n}
+  }
+  if(people===null||!entered)return blank('Add post metrics','Enter '+v.base.toLowerCase()+' and at least one interaction count. Empty interaction fields count as zero.');
+  const rate=showRate(total/people*100)+'%';
+  const summary=fmt(total)+' interactions across '+fmt(people)+(v.base==='Reach'?' accounts reached.':' followers.');
+  metric(rate,summary,[['Interactions',fmt(total)],[v.base,fmt(people)]]);
+  copies.push(['Copy results',lines(['Instagram engagement by '+v.base.toLowerCase()+' '+rate,summary,'Likes '+fmt(number(v.likes,true)||0)+' · Comments '+fmt(number(v.comments,true)||0)+' · Saves '+fmt(number(v.saves,true)||0)+' · Shares '+fmt(number(v.shares,true)||0)])]);
+}
+function utm(v){
+  if(!v.url.trim())return blank('Build a campaign link','Enter a destination URL, source, medium and campaign name.');
+  const u=website(v.url);
+  if(!u)return invalid('url','Use a full link starting with https:// or http://, without spaces or login details.');
+  const missing=['source','medium','campaign'].filter(id=>!v[id].trim());
+  if(missing.length)return blank('Complete your tags','Still needed — '+missing.map(k=>k==='campaign'?'campaign name':k).join(', ')+'.');
+  for(const key of [...u.searchParams.keys()])if(/^utm_/i.test(key))u.searchParams.delete(key);
+  for(const key of ['source','medium','campaign','content','term']){
+    if(v[key].trim())u.searchParams.set('utm_'+key,v[key].trim());
+  }
+  outputLink(u.href);
+  const p=document.createElement('p');p.className='muted';p.textContent='Use this link in your ad or post. Keep names consistent across campaigns.';$('live').append(p);
+  copies.push(['Copy link',u.href]);
+}
+function whatsapp(v){
+  const raw=v.phone.trim();
+  if(!raw)return blank('Enter a WhatsApp number','For India, start with +91 and enter the 10-digit mobile number. Add a draft message if you like.');
+  const phone=raw.replace(/[\s().-]/g,'').replace(/^\+/,'');
+  if(!/^\+?[\d\s().-]+$/.test(raw)||!/^[1-9]\d{6,14}$/.test(phone))return invalid('phone','Enter 7–15 digits including the country code. Omit the local leading zero.');
+  if(phone.startsWith('91')&&phone.length!==12)return invalid('phone','For India, use +91 followed by exactly 10 digits.');
+  const msg=v.message.trim(), url='https://wa.me/'+phone+(msg?'?text='+encodeURIComponent(msg):'');
+  outputLink(url);
+  if(msg){const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=msg;$('live').append(bubble)}
+  const p=document.createElement('p');p.className='muted';p.textContent=examples.whatsapp?'This example uses a fictional number. Replace it with your own before sharing.':'Check that this number uses WhatsApp. Opening the link does not send the message.';$('live').append(p);
+  copies.push(['Copy link',url]);
+}
+function seo(v){
+  for(const k of ['title','description'])$('count-'+k).textContent=count(v[k])+' characters';
+  const title=v.title.trim(),description=v.description.trim(),page=website(v.page);
+  if(v.page.trim()&&!page)return invalid('page','Enter a full page URL beginning with https:// or http://, or leave it empty.');
+  const site=page?page.hostname+page.pathname.split('/').filter(Boolean).map(x=>' › '+x).join(''):'example.com';
+  $('live').innerHTML='<div class="snippet"><div class="site">'+icon('globe',18)+html(site)+'</div><div class="title">'+html(title||'Your page title')+'</div><div class="desc">'+html(description||'Your description will appear here as you type.')+'</div></div><p class="muted">Put the main benefit near the beginning. Make sure the description matches the page.</p>';
+  if(description)copies.push(['Copy description',description]);
+  const tags=[];
+  if(title)tags.push('<title>'+html(title)+'</title>');
+  if(description)tags.push('<meta name="description" content="'+html(description)+'">');
+  if(tags.length)copies.push(['Copy HTML',lines(tags)]);
+}
+const calculate={roas,engagement,utm,whatsapp,seo};
+function update(){
+  $('sample').hidden=!examples[active];
+  $('notice').hidden=true;$('manual').hidden=true;$('toast').hidden=true;
+  for(const field of $('fields').querySelectorAll('[aria-invalid]')){
+    field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');
+  }
+  $('live').replaceChildren();$('buttons').replaceChildren();copies=[];
+  calculate[active](drafts[active]);
+  copies.forEach(([label,text],i)=>{
+    const b=document.createElement('button');b.type='button';b.className='action '+(i?'alt':'copy');
+    b.innerHTML=icon('copy',17)+html(label);b.onclick=()=>copy(text);$('buttons').append(b);
+  });
+}
+async function copy(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    clearTimeout(toastTimer);$('toast').textContent='Copied to clipboard';$('toast').hidden=false;
+    toastTimer=setTimeout(()=>$('toast').hidden=true,2200);
+  }catch{
+    $('manual').hidden=false;$('fallback').value=text;$('fallback').focus();$('fallback').select();
+  }
+}
+render('roas');
+</script>
+</body>
+</html>
